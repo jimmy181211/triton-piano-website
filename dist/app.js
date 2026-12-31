@@ -157,8 +157,23 @@ async function copyMessage() {
   try {await navigator.clipboard.writeText(text);document.getElementById('copy-notice').textContent=m.copied;document.querySelector('[data-copy="template"]').textContent=m.copied;}
   catch {document.querySelector('.draft-preview').open=true;document.getElementById('copy-notice').textContent=m.copyFailed;const field=document.getElementById('draft-body');field.focus();field.select();}
 }
+// Publish one URL per translation, independent of contact topics and tracking parameters.
+function updateSearchLinks(lang,page) {
+  const root = 'https://tritonpiano.org/';
+  const url = language => language==='en' && page==='home' ? root : root+href(language,page);
+  document.head.querySelectorAll('link[data-club-seo]').forEach(link=>link.remove());
+  for(const language of [null,...locales]) {
+    const link = document.createElement('link');
+    link.setAttribute('data-club-seo','');
+    link.rel = language ? 'alternate' : 'canonical';
+    if(language) link.hreflang = language;
+    link.href = url(language || lang);
+    document.head.appendChild(link);
+  }
+}
 function render() {
   const {lang,page,topic}=params(),c=copy[lang];
+  updateSearchLinks(lang,page);
   stopTaglineRotation();stopLegalTracking();
   document.documentElement.lang=lang;document.documentElement.dataset.page=page;document.title=`${c.nav[page]||c.footer[page]} | Piano Club at UCSD`;
   document.querySelector('meta[name="description"]').content=page==='home'?c.home.body:page==='contact'?c.contact.intro:legalPages.includes(page)?window.clubLegal[lang][page].intro:c[page==='get-involved'?'involved':page].intro;
